@@ -202,3 +202,109 @@ form input:focus,form select:focus,form textarea:focus{border-color:var(--gold)}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+/* SOVA CINEMATIC OPENING SCREEN */
+.sova-intro{
+  position:fixed;
+  inset:0;
+  z-index:9998;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    linear-gradient(180deg,rgba(8,6,4,.35),rgba(8,6,4,.72)),
+    url('./sova-golden-smoke.gif') center center/cover no-repeat;
+  background-color:#100d0a;
+  opacity:1;
+  visibility:visible;
+  transition:opacity 1s ease,transform 1s ease;
+}
+
+.sova-intro-shade{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  background:
+    radial-gradient(circle at center,transparent 5%,rgba(0,0,0,.2) 55%,rgba(0,0,0,.65) 100%),
+    linear-gradient(0deg,rgba(10,7,4,.45),transparent 60%);
+}
+
+.sova-intro-content{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  padding:25px;
+  animation:sovaReveal 1.8s ease both;
+}
+
+.sova-intro-kicker{
+  color:#f3d49a;
+  font:600 13px Cinzel,serif;
+  letter-spacing:5px;
+  margin-bottom:22px;
+  text-shadow:0 0 20px #d5a85f;
+}
+
+.sova-intro-title{
+  color:#fff2df;
+  font:800 clamp(48px,12vw,90px) Cinzel,serif;
+  letter-spacing:5px;
+  text-shadow:0 5px 35px #000,0 0 35px #d5a85f80;
+}
+
+.sova-intro-title span{color:#d5a85f}
+
+.sova-intro-tagline{
+  color:#f3d49a;
+  font:500 12px Cinzel,serif;
+  letter-spacing:4px;
+  margin:15px 0 35px;
+}
+
+.sova-enter{
+  border:1px solid #e4bd79;
+  border-radius:3px;
+  padding:14px 30px;
+  color:#1b1208;
+  background:linear-gradient(120deg,#9d7136,#f3d49a,#b7833f);
+  font:800 15px Cairo,sans-serif;
+  cursor:pointer;
+  box-shadow:0 8px 35px #d5a85f45;
+  transition:.3s;
+}
+
+.sova-enter:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 45px #d5a85f80;
+}
+
+.sova-intro-hint{
+  position:absolute;
+  z-index:2;
+  bottom:35px;
+  left:0;
+  right:0;
+  text-align:center;
+  color:#d5a85f;
+  font:11px Cinzel,serif;
+  letter-spacing:4px;
+}
+
+body.sova-opening{overflow:hidden}
+
+.sova-intro.leaving{
+  opacity:0;
+  transform:scale(1.06);
+  pointer-events:none;
+}
+
+@keyframes sovaReveal{
+  from{opacity:0;transform:translateY(25px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+@media(max-width:600px){
+  .sova-intro-title{letter-spacing:2px}
+  .sova-intro-kicker{letter-spacing:3px}
+  .sova-intro-tagline{letter-spacing:2px}
+}
