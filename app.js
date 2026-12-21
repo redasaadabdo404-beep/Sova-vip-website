@@ -2,18 +2,14 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
-/* =========================
-   SOVA CAFE CONFIG
-========================= */
-
-const supabaseConfigured =
+const supabaseReady =
   typeof SUPABASE_URL === 'string' &&
   SUPABASE_URL.startsWith('https://') &&
   typeof SUPABASE_ANON_KEY === 'string' &&
   SUPABASE_ANON_KEY.length > 20 &&
   !SUPABASE_ANON_KEY.includes('PASTE_');
 
-const supabase = supabaseConfigured
+const supabase = supabaseReady
   ? createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim(), {
       auth: {
         persistSession: true,
@@ -39,150 +35,67 @@ const demoProducts = [
   {id:'13',name:'شيشة فواكه',category:'شيشة',price:150,image:'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=700'}
 ];
 
-let products = [];
+let products = [...demoProducts];
 let category = 'الكل';
 let cart = [];
 let adminUser = null;
-let loadingProducts = false;
 
 const $ = id => document.getElementById(id);
 const money = n => Number(n || 0).toLocaleString('ar-EG') + ' ج.م';
 
-/* =========================
-   HELPERS
-========================= */
-
-function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[char]);
-}
-
 function toast(message) {
   const el = $('toast');
-
+  console.log('[SOVA]', message);
   if (!el) {
-    console.log('[SOVA]', message);
+    alert(message);
     return;
   }
-
   el.textContent = message;
   el.classList.add('show');
-
-  clearTimeout(window.sovaToastTimer);
-  window.sovaToastTimer = setTimeout(() => {
-    el.classList.remove('show');
-  }, 3500);
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('show'), 3500);
 }
 
-function showError(message) {
-  console.error('SOVA ERROR:', message);
-  toast(message);
-  alert(message);
-}
-
-function isAdminUser(user) {
-  return user?.app_metadata?.role === 'admin';
-}
-
-function requireAdmin() {
-  if (!supabase) {
-    toast('راجع إعدادات Supabase في config.js');
-    return false;
+function setupMessage() {
+  if (!supabaseReady) {
+    return 'راجع إعدادات Supabase في ملف config.js وأضف المفتاح العام الصحيح.';
   }
-
-  if (!adminUser || !isAdminUser(adminUser)) {
-    toast('ليس لديك صلاحية الإدارة');
-    return false;
-  }
-
-  return true;
+  return 'تعذر الاتصال بـ Supabase.';
 }
-
-function supabaseSetupMessage() {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    return 'إعدادات Supabase غير موجودة في config.js';
-  }
-
-  if (!supabaseConfigured) {
-    return 'مفتاح Supabase غير مكتمل';
-  }
-
-  return 'تعذر الاتصال بـ Supabase';
-}
-
-/* =========================
-   PRODUCTS - CUSTOMER MENU
-========================= */
 
 async function loadProducts() {
-  if (loadingProducts) return;
-  loadingProducts = true;
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('products')
+      .select('id,name,category,price,image,active')
+      .eq('active', true)
+      .order('name');
 
-  const host = $('products');
-
-  try {
-    if (!supabase) {
-      products = [...demoProducts];
-      toast('المنيو يعمل بالبيانات التجريبية فقط');
-    } else {
-      const { data, error } = await supabase
-        .from('products')
-        .select('id,name,category,price,image,active')
-        .eq('active', true)
-        .order('name');
-
-      if (error) throw error;
-
-      products = (data || []).map(p => ({
-        ...p,
-        image: p.image || p.image_url || ''
-      }));
+    if (!error && Array.isArray(data)) {
+      products = data.map(p => ({...p, image:p.image || ''}));
+    } else if (error) {
+      console.error('Products load:', error);
+      toast('خطأ تحميل المنيو: ' + error.message);
     }
-
-    renderCategories();
-    renderProducts();
-
-  } catch (error) {
-    console.error('SOVA products:', error);
-
-    if (host) {
-      host.innerHTML =
-        '<div class="loading">تعذر تحميل المنيو. حاول تحديث الصفحة.</div>';
-    }
-
-    toast('حصل خطأ أثناء تحميل المنيو: ' + error.message);
-
-  } finally {
-    loadingProducts = false;
   }
+
+  renderCategories();
+  renderProducts();
 }
 
 function renderCategories() {
   const host = $('categories');
   if (!host) return;
 
-  const categories = [
-    'الكل',
-    ...new Set(products.map(p => p.category).filter(Boolean))
-  ];
-
-  if (!categories.includes(category)) category = 'الكل';
+  const categories = ['الكل', ...new Set(products.map(p => p.category).filter(Boolean))];
 
   host.innerHTML = categories.map(c => `
-    <button class="cat ${c === category ? 'active' : ''}"
-      data-cat="${escapeHTML(c)}">
-      ${escapeHTML(c)}
-    </button>
+    <button class="cat ${c === category ? 'active' : ''}" data-cat="${c}">${c}</button>
   `).join('');
 
-  host.querySelectorAll('[data-cat]').forEach(button => {
-    button.onclick = () => {
-      category = button.dataset.cat;
+  host.querySelectorAll('[data-cat]').forEach(btn => {
+    btn.onclick = () => {
+      category = btn.dataset.cat;
       renderCategories();
       renderProducts();
     };
@@ -193,77 +106,50 @@ function renderProducts() {
   const host = $('products');
   if (!host) return;
 
-  const list = products.filter(p =>
-    category === 'الكل' || p.category === category
-  );
+  const list = products.filter(p => category === 'الكل' || p.category === category);
 
   host.innerHTML = list.map((p, i) => `
     <article class="product-card" style="--delay:${i * .07}s">
       <div class="product-image">
-        <img
-          src="${escapeHTML(p.image || 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=700')}"
-          alt="${escapeHTML(p.name)}"
-          loading="lazy"
-        >
+        <img src="${p.image || 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=700'}" alt="${p.name}" loading="lazy">
         <span class="image-shine"></span>
-        <span class="product-index">
-          SOVA / ${String(i + 1).padStart(2, '0')}
-        </span>
+        <span class="product-index">SOVA / ${String(i + 1).padStart(2, '0')}</span>
       </div>
-
       <div class="product-info">
-        <div>
-          <small>${escapeHTML(p.category || 'SOVA SPECIAL')}</small>
-          <h3>${escapeHTML(p.name)}</h3>
-        </div>
-
+        <div><small>${p.category || 'SOVA SPECIAL'}</small><h3>${p.name}</h3></div>
         <div class="product-bottom">
           <b>${money(p.price)}</b>
-          <button class="add-btn" data-add="${escapeHTML(p.id)}">＋</button>
+          <button class="add-btn" data-add="${p.id}">＋</button>
         </div>
+        ${adminUser ? `
+          <div class="admin-card-actions">
+            <button class="cat" data-edit="${p.id}">تعديل</button>
+            <button class="cat danger" data-hide="${p.id}">إخفاء</button>
+          </div>` : ''}
       </div>
     </article>
-  `).join('') ||
-    '<div class="loading">مفيش منتجات في القسم ده حاليًا.</div>';
+  `).join('') || '<div class="loading">مفيش منتجات في القسم ده حاليًا.</div>';
 
-  host.querySelectorAll('[data-add]').forEach(button => {
-    button.onclick = () => add(button.dataset.add);
-  });
+  host.querySelectorAll('[data-add]').forEach(b => b.onclick = () => add(b.dataset.add));
+  host.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editProduct(b.dataset.edit));
+  host.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => hideProduct(b.dataset.hide));
 }
 
-/* =========================
-   CART
-========================= */
-
 function add(id) {
-  const product = products.find(
-    p => String(p.id) === String(id)
-  );
-
+  const product = products.find(p => String(p.id) === String(id));
   if (!product) return;
 
-  const found = cart.find(
-    item => String(item.id) === String(id)
-  );
-
-  if (found) {
-    found.quantity++;
-  } else {
-    cart.push({ ...product, quantity: 1 });
-  }
+  const found = cart.find(item => String(item.id) === String(id));
+  if (found) found.quantity++;
+  else cart.push({...product, quantity:1});
 
   renderCart();
   toast(`اتضاف ${product.name} للسلة`);
 }
 
 function renderCart() {
-  const count = cart.reduce(
-    (sum, item) => sum + item.quantity, 0
-  );
-
-  const total = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity, 0
-  );
+  const count = cart.reduce((s, p) => s + p.quantity, 0);
+  const total = cart.reduce((s, p) => s + p.price * p.quantity, 0);
 
   if ($('cartCount')) $('cartCount').textContent = count;
   if ($('cartTotal')) $('cartTotal').textContent = money(total);
@@ -272,42 +158,29 @@ function renderCart() {
   const host = $('cartItems');
   if (!host) return;
 
-  host.innerHTML = cart.length
-    ? cart.map(item => `
-      <div class="cart-line">
-        <img src="${escapeHTML(item.image || '')}" alt="">
-        <div class="cart-line-info">
-          <b>${escapeHTML(item.name)}</b>
-          <small>${money(item.price)}</small>
-
-          <div class="qty">
-            <button data-minus="${escapeHTML(item.id)}">−</button>
-            <span>${item.quantity}</span>
-            <button data-plus="${escapeHTML(item.id)}">＋</button>
-          </div>
+  host.innerHTML = cart.length ? cart.map(item => `
+    <div class="cart-line">
+      <img src="${item.image || ''}" alt="">
+      <div class="cart-line-info">
+        <b>${item.name}</b>
+        <small>${money(item.price)}</small>
+        <div class="qty">
+          <button data-minus="${item.id}">−</button>
+          <span>${item.quantity}</span>
+          <button data-plus="${item.id}">＋</button>
         </div>
-
-        <strong>${money(item.price * item.quantity)}</strong>
       </div>
-    `).join('')
-    : '<div class="empty-cart">لسه ما اخترتش حاجة ☕</div>';
+      <strong>${money(item.price * item.quantity)}</strong>
+    </div>
+  `).join('') : '<div class="empty-cart">لسه ما اخترتش حاجة ☕</div>';
 
-  host.querySelectorAll('[data-minus]').forEach(button => {
-    button.onclick = () => qty(button.dataset.minus, -1);
-  });
-
-  host.querySelectorAll('[data-plus]').forEach(button => {
-    button.onclick = () => qty(button.dataset.plus, 1);
-  });
+  host.querySelectorAll('[data-minus]').forEach(b => b.onclick = () => qty(b.dataset.minus, -1));
+  host.querySelectorAll('[data-plus]').forEach(b => b.onclick = () => qty(b.dataset.plus, 1));
 }
 
 function qty(id, amount) {
-  const item = cart.find(
-    p => String(p.id) === String(id)
-  );
-
+  const item = cart.find(p => String(p.id) === String(id));
   if (item) item.quantity += amount;
-
   cart = cart.filter(p => p.quantity > 0);
   renderCart();
 }
@@ -317,58 +190,34 @@ function drawer(open) {
   $('cartDim')?.classList.toggle('show', open);
 }
 
-if ($('openCart')) {
-  $('openCart').onclick = () => drawer(true);
-}
+if ($('openCart')) $('openCart').onclick = () => drawer(true);
+if ($('closeCart')) $('closeCart').onclick = () => drawer(false);
+if ($('cartDim')) $('cartDim').onclick = () => drawer(false);
 
-if ($('closeCart')) {
-  $('closeCart').onclick = () => drawer(false);
-}
-
-if ($('cartDim')) {
-  $('cartDim').onclick = () => drawer(false);
-}
-
-/* =========================
-   CHECKOUT
-========================= */
-
-if ($('goCheckout')) {
-  $('goCheckout').onclick = () => {
-    if (!cart.length) return toast('ضيف منتجات للسلة الأول');
-
-    drawer(false);
-    $('checkoutOverlay')?.classList.add('show');
-  };
-}
+if ($('goCheckout')) $('goCheckout').onclick = () => {
+  if (!cart.length) return toast('ضيف منتجات للسلة الأول');
+  drawer(false);
+  $('checkoutOverlay')?.classList.add('show');
+};
 
 if ($('closeCheckout')) {
-  $('closeCheckout').onclick = () =>
-    $('checkoutOverlay')?.classList.remove('show');
-}
-
-function updateOrderType() {
-  const type = $('orderType')?.value;
-
-  $('addressWrap')?.classList.toggle(
-    'hidden', type !== 'دليفري'
-  );
-
-  $('tableWrap')?.classList.toggle(
-    'hidden', type !== 'داخل الكافيه'
-  );
+  $('closeCheckout').onclick = () => $('checkoutOverlay')?.classList.remove('show');
 }
 
 if ($('orderType')) {
-  $('orderType').addEventListener('change', updateOrderType);
+  $('orderType').onchange = e => {
+    const type = e.target.value;
+    $('addressWrap')?.classList.toggle('hidden', type !== 'دليفري');
+    $('tableWrap')?.classList.toggle('hidden', type !== 'داخل الكافيه');
+  };
 }
 
 if ($('checkoutForm')) {
-  $('checkoutForm').onsubmit = async event => {
-    event.preventDefault();
+  $('checkoutForm').onsubmit = async e => {
+    e.preventDefault();
 
     if (!cart.length) return toast('السلة فاضية');
-    if (!supabase) return toast(supabaseSetupMessage());
+    if (!supabase) return toast(setupMessage());
 
     const type = $('orderType').value;
     const customer = $('customer').value.trim();
@@ -376,25 +225,16 @@ if ($('checkoutForm')) {
     const address = $('address').value.trim();
     const table = $('tableNumber').value.trim();
 
-    if (type === 'دليفري' && !address) {
-      return toast('اكتب عنوان التوصيل');
-    }
-
-    if (type === 'داخل الكافيه' && !table) {
-      return toast('اكتب رقم الترابيزة');
-    }
+    if (type === 'دليفري' && !address) return toast('اكتب عنوان التوصيل');
+    if (type === 'داخل الكافيه' && !table) return toast('اكتب رقم الترابيزة');
 
     const button = $('submitOrder');
-
     if (button) {
       button.disabled = true;
       button.textContent = 'جاري إرسال طلبك…';
     }
 
-    const total = cart.reduce(
-      (sum, item) => sum + item.price * item.quantity, 0
-    );
-
+    const total = cart.reduce((s, p) => s + p.price * p.quantity, 0);
     const order = {
       order_number: `SOVA-${Date.now()}`,
       customer,
@@ -405,36 +245,28 @@ if ($('checkoutForm')) {
       table_number: table,
       notes: $('notes').value.trim(),
       items: cart.map(item => ({
-        id: item.id,
-        name: item.name,
-        price: Number(item.price),
-        quantity: item.quantity
+        id:item.id,
+        name:item.name,
+        price:Number(item.price),
+        quantity:item.quantity
       })),
       total,
-      status: 'جديد'
+      status:'جديد'
     };
 
     try {
-      const { error } = await supabase
-        .from('orders')
-        .insert([order]);
-
+      const { error } = await supabase.from('orders').insert([order]);
       if (error) throw error;
 
       cart = [];
       renderCart();
-
       $('checkoutForm').reset();
-      updateOrderType();
-
+      $('orderType').dispatchEvent(new Event('change'));
       $('checkoutOverlay')?.classList.remove('show');
-
       toast(`تم إرسال طلبك بنجاح • ${order.order_number}`);
-
     } catch (error) {
-      console.error('SOVA order error:', error);
-      showError(error.message || 'حصل خطأ أثناء إرسال الطلب');
-
+      console.error('Order error:', error);
+      toast('فشل إرسال الطلب: ' + (error.message || 'خطأ غير معروف'));
     } finally {
       if (button) {
         button.disabled = false;
@@ -444,32 +276,16 @@ if ($('checkoutForm')) {
   };
 }
 
-/* =========================
-   TABLE QR
-========================= */
-
+// QR table support: ?table=7
 const params = new URLSearchParams(location.search);
-
 if (params.get('table') && $('orderType') && $('tableNumber')) {
   $('orderType').value = 'داخل الكافيه';
   $('tableNumber').value = params.get('table');
-  updateOrderType();
+  $('orderType').dispatchEvent(new Event('change'));
 }
 
-/* =========================
-   ADMIN PANEL
-========================= */
-
+// Admin panel
 const adminOverlay = $('adminOverlay');
-
-function syncAdminView() {
-  const allowed = isAdminUser(adminUser);
-
-  $('adminLogin')?.classList.toggle('hidden', allowed);
-  $('adminPanel')?.classList.toggle('hidden', !allowed);
-
-  if (allowed) renderAdminProducts();
-}
 
 if ($('adminOpen')) {
   $('adminOpen').onclick = () => {
@@ -479,60 +295,44 @@ if ($('adminOpen')) {
 }
 
 if ($('adminClose')) {
-  $('adminClose').onclick = () =>
-    adminOverlay?.classList.remove('show');
+  $('adminClose').onclick = () => adminOverlay?.classList.remove('show');
 }
 
 if (adminOverlay) {
-  adminOverlay.addEventListener('click', event => {
-    if (event.target === adminOverlay) {
-      adminOverlay.classList.remove('show');
-    }
+  adminOverlay.addEventListener('click', e => {
+    if (e.target === adminOverlay) adminOverlay.classList.remove('show');
   });
 }
 
-/* =========================
-   ADMIN LOGIN
-========================= */
+function syncAdminView() {
+  $('adminLogin')?.classList.toggle('hidden', !!adminUser);
+  $('adminPanel')?.classList.toggle('hidden', !adminUser);
+  if (adminUser) renderAdminProducts();
+}
 
 if ($('adminLoginBtn')) {
   $('adminLoginBtn').onclick = async () => {
-    if (!supabase) return toast(supabaseSetupMessage());
+    if (!supabase) return toast(setupMessage());
 
-    const email = $('adminEmail')?.value.trim();
-    const password = $('adminPassword')?.value;
-
-    if (!email || !password) {
-      return toast('اكتب البريد وكلمة المرور');
-    }
+    const email = $('adminEmail').value.trim();
+    const password = $('adminPassword').value;
+    if (!email || !password) return toast('اكتب البريد وكلمة المرور');
 
     const button = $('adminLoginBtn');
     button.disabled = true;
     button.textContent = 'جاري الدخول…';
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
-
+      const { data, error } = await supabase.auth.signInWithPassword({email, password});
       if (error) throw error;
-
-      if (!isAdminUser(data.user)) {
-        await supabase.auth.signOut();
-        adminUser = null;
-        syncAdminView();
-        return toast('هذا الحساب ليس لديه صلاحية الإدارة');
-      }
 
       adminUser = data.user;
       syncAdminView();
-      toast('أهلاً بك في إدارة SOVA');
-
+      renderProducts();
+      toast('تم تسجيل دخول المدير');
     } catch (error) {
-      console.error('SOVA login:', error);
-      showError(error.message || 'تعذر تسجيل الدخول');
-
+      console.error('Admin login:', error);
+      toast('فشل تسجيل الدخول: ' + (error.message || 'خطأ غير معروف'));
     } finally {
       button.disabled = false;
       button.textContent = 'دخول المدير';
@@ -540,214 +340,124 @@ if ($('adminLoginBtn')) {
   };
 }
 
-/* =========================
-   ADMIN LOGOUT
-========================= */
-
 if ($('adminLogout')) {
   $('adminLogout').onclick = async () => {
-    if (!supabase) return;
-
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      showError(error.message);
-      return;
-    }
-
+    if (supabase) await supabase.auth.signOut();
     adminUser = null;
     syncAdminView();
+    renderProducts();
     toast('تم تسجيل الخروج');
   };
 }
 
-/* =========================
-   PRODUCT FORM
-========================= */
-
 function resetProductForm() {
   $('productForm')?.reset();
-
   if ($('productId')) $('productId').value = '';
-
-  if ($('productSave')) {
-    $('productSave').textContent = 'حفظ المنتج';
-  }
+  if ($('productSave')) $('productSave').textContent = 'حفظ المنتج';
 }
 
-if ($('productReset')) {
-  $('productReset').onclick = () => {
-    if (!requireAdmin()) return;
-    resetProductForm();
-  };
-}
+if ($('productReset')) $('productReset').onclick = resetProductForm;
 
-async function editProduct(id) {
-  if (!requireAdmin()) return;
-
-  let product = products.find(
-    p => String(p.id) === String(id)
-  );
-
-  if (!product) {
-    const { data, error } = await supabase
-      .from('products')
-      .select('id,name,category,price,image,active')
-      .eq('id', id)
-      .single();
-
-    if (error) return showError(error.message);
-
-    product = data;
-  }
+function editProduct(id) {
+  const product = products.find(p => String(p.id) === String(id));
+  if (!product) return toast('المنتج غير موجود');
 
   $('productId').value = product.id;
   $('productName').value = product.name;
   $('productCategory').value = product.category;
   $('productPrice').value = product.price;
   $('productImage').value = product.image || '';
-
   $('productSave').textContent = 'حفظ التعديل';
-
   adminOverlay?.classList.add('show');
 }
 
-/* =========================
-   HIDE / RESTORE PRODUCT
-========================= */
-
 async function hideProduct(id) {
-  if (!requireAdmin()) return;
-
-  if (!confirm('إخفاء المنتج من منيو العملاء؟')) return;
+  if (!supabase || !adminUser) return toast('سجّل دخول المدير أولًا');
+  if (!confirm('إخفاء المنتج من المنيو؟')) return;
 
   try {
-    const { error } = await supabase
-      .from('products')
-      .update({ active: false })
-      .eq('id', id);
-
+    const { error } = await supabase.from('products').update({active:false}).eq('id', id);
     if (error) throw error;
 
-    products = products.filter(
-      p => String(p.id) !== String(id)
-    );
-
+    products = products.filter(p => String(p.id) !== String(id));
     renderCategories();
     renderProducts();
     await renderAdminProducts();
-
-    toast('تم إخفاء المنتج من منيو العملاء');
-
+    toast('تم إخفاء المنتج');
   } catch (error) {
-    showError(error.message || 'تعذر إخفاء المنتج');
+    toast('تعذر إخفاء المنتج: ' + error.message);
   }
 }
 
 async function restoreProduct(id) {
-  if (!requireAdmin()) return;
+  if (!supabase || !adminUser) return toast('سجّل دخول المدير أولًا');
 
   try {
-    const { error } = await supabase
-      .from('products')
-      .update({ active: true })
-      .eq('id', id);
-
+    const { error } = await supabase.from('products').update({active:true}).eq('id', id);
     if (error) throw error;
 
     await loadProducts();
     await renderAdminProducts();
-
-    toast('تم إظهار المنتج في المنيو');
-
+    toast('تم إظهار المنتج');
   } catch (error) {
-    showError(error.message || 'تعذر إظهار المنتج');
+    toast('تعذر إظهار المنتج: ' + error.message);
   }
 }
-
-/* =========================
-   ADMIN PRODUCT LIST
-========================= */
 
 async function renderAdminProducts() {
-  if (!adminUser || !isAdminUser(adminUser) || !supabase) return;
+  if (!adminUser || !supabase || !$('adminProducts')) return;
 
-  const host = $('adminProducts');
-  if (!host) return;
+  const { data, error } = await supabase
+    .from('products')
+    .select('id,name,category,price,image,active')
+    .order('name');
 
-  host.textContent = 'جاري تحميل المنتجات…';
-
-  try {
-    const { data, error } = await supabase
-      .from('products')
-      .select('id,name,category,price,image,active')
-      .order('name');
-
-    if (error) throw error;
-
-    host.innerHTML = (data || []).map(product => `
-      <div class="admin-product-row">
-        <span>
-          <b>${escapeHTML(product.name)}</b>
-          <small>
-            ${escapeHTML(product.category)} ·
-            ${money(product.price)}
-            ${product.active === false ? ' · مخفي' : ''}
-          </small>
-        </span>
-
-        <button class="cat" data-admin-edit="${escapeHTML(product.id)}">
-          تعديل
-        </button>
-
-        ${
-          product.active === false
-            ? `<button class="cat" data-show="${escapeHTML(product.id)}">إظهار</button>`
-            : `<button class="cat danger" data-hide="${escapeHTML(product.id)}">إخفاء</button>`
-        }
-      </div>
-    `).join('') || 'لا توجد منتجات.';
-
-    host.querySelectorAll('[data-admin-edit]').forEach(button => {
-      button.onclick = () => editProduct(button.dataset.adminEdit);
-    });
-
-    host.querySelectorAll('[data-show]').forEach(button => {
-      button.onclick = () => restoreProduct(button.dataset.show);
-    });
-
-    host.querySelectorAll('[data-hide]').forEach(button => {
-      button.onclick = () => hideProduct(button.dataset.hide);
-    });
-
-  } catch (error) {
-    console.error('SOVA admin list:', error);
-    host.textContent = 'تعذر تحميل المنتجات: ' + error.message;
+  if (error) {
+    $('adminProducts').textContent = 'خطأ تحميل المنتجات: ' + error.message;
+    return;
   }
+
+  $('adminProducts').innerHTML = (data || []).map(product => `
+    <div class="admin-product-row">
+      <span>
+        <b>${product.name}</b>
+        <small>${product.category} · ${money(product.price)} ${product.active === false ? '· مخفي' : ''}</small>
+      </span>
+      <button class="cat" data-admin-edit="${product.id}">تعديل</button>
+      ${product.active === false ? `<button class="cat" data-show="${product.id}">إظهار</button>` : ''}
+    </div>
+  `).join('') || 'لا توجد منتجات.';
+
+  $('adminProducts').querySelectorAll('[data-admin-edit]').forEach(b => {
+    b.onclick = () => editProduct(b.dataset.adminEdit);
+  });
+
+  $('adminProducts').querySelectorAll('[data-show]').forEach(b => {
+    b.onclick = () => restoreProduct(b.dataset.show);
+  });
 }
 
-/* =========================
-   ADD / UPDATE PRODUCT
-========================= */
-
+// Save product: supports image URL or selected image file.
 if ($('productForm')) {
-  $('productForm').addEventListener('submit', async event => {
-    event.preventDefault();
+  $('productForm').addEventListener('submit', async e => {
+    e.preventDefault();
 
-    if (!requireAdmin()) return;
+    if (!adminUser) return toast('سجّل دخول المدير أولًا');
+    if (!supabase) return toast(setupMessage());
 
     const id = $('productId')?.value || '';
     const name = $('productName')?.value.trim() || '';
     const categoryName = $('productCategory')?.value.trim() || '';
     const price = Number($('productPrice')?.value);
     let imageUrl = $('productImage')?.value.trim() || '';
-    const file = $('productImageFile')?.files?.[0];
-    const saveButton = $('productSave');
-    const editing = Boolean(id);
+    const file = $('productImageFile')?.files?.[0] || null;
 
     if (!name || !categoryName || !Number.isFinite(price) || price <= 0) {
-      return showError('راجع اسم المنتج والقسم والسعر');
+      return toast('راجع اسم المنتج والقسم والسعر');
     }
+
+    const saveButton = $('productSave');
+    const originalText = saveButton?.textContent || 'حفظ المنتج';
 
     if (saveButton) {
       saveButton.disabled = true;
@@ -755,27 +465,15 @@ if ($('productForm')) {
     }
 
     try {
-      // رفع الصورة عند اختيار ملف
       if (file) {
-        if (!file.type.startsWith('image/')) {
-          throw new Error('الملف المختار ليس صورة');
-        }
-
-        if (file.size > 5 * 1024 * 1024) {
-          throw new Error('حجم الصورة يجب ألا يتجاوز 5 ميجابايت');
-        }
-
-        const safeName = file.name.replace(
-          /[^a-zA-Z0-9._-]/g, '_'
-        );
-
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const fileName = `${Date.now()}-${safeName}`;
 
         const { error: uploadError } = await supabase.storage
           .from('product-images')
           .upload(fileName, file, {
-            upsert: true,
-            contentType: file.type
+            upsert:true,
+            contentType:file.type
           });
 
         if (uploadError) {
@@ -784,117 +482,58 @@ if ($('productForm')) {
 
         imageUrl = supabase.storage
           .from('product-images')
-          .getPublicUrl(fileName)
-          .data.publicUrl;
+          .getPublicUrl(fileName).data.publicUrl;
       }
 
       const row = {
         name,
-        category: categoryName,
+        category:categoryName,
         price,
-        image: imageUrl,
-        active: true
+        image:imageUrl,
+        active:true
       };
 
-      // تنفيذ الإضافة أو التعديل
-      let result;
+      const result = id
+        ? await supabase.from('products').update(row).eq('id', id)
+        : await supabase.from('products').insert([row]);
 
-      if (editing) {
-        result = await supabase
-          .from('products')
-          .update(row)
-          .eq('id', id)
-          .select('id,name')
-          .single();
-      } else {
-        result = await supabase
-          .from('products')
-          .insert([row])
-          .select('id,name')
-          .single();
-      }
+      if (result.error) throw result.error;
 
-      if (result.error) {
-        throw result.error;
-      }
-
-      if (!result.data) {
-        throw new Error(
-          'لم ترجع قاعدة البيانات تأكيد الحفظ. راجع صلاحيات القراءة والإضافة.'
-        );
-      }
-
-      // تحديث المنيو والقائمة الإدارية
       resetProductForm();
-
       await loadProducts();
       await renderAdminProducts();
-
-      const successMessage = editing
-        ? 'تم تعديل المنتج بنجاح'
-        : `تمت إضافة ${result.data.name} بنجاح`;
-
-      toast(successMessage);
-      alert(successMessage);
-
+      toast(id ? 'تم تعديل المنتج بنجاح' : 'تمت إضافة المنتج بنجاح');
     } catch (error) {
-      console.error('SOVA PRODUCT SAVE ERROR:', error);
-
-      showError(
-        'فشل حفظ المنتج:\n' +
-        (error.message || 'حدث خطأ غير معروف')
-      );
-
+      console.error('SOVA product save:', error);
+      toast('فشل الحفظ: ' + (error.message || 'خطأ غير معروف'));
     } finally {
       if (saveButton) {
         saveButton.disabled = false;
-        saveButton.textContent = 'حفظ المنتج';
+        saveButton.textContent = originalText;
       }
     }
   });
+} else {
+  console.error('SOVA: productForm element was not found in index.html');
 }
 
-/* =========================
-   AUTH SESSION
-========================= */
-
-async function initializeAuth() {
-  if (!supabase) {
-    console.error('SOVA Supabase is not configured.');
-    toast(supabaseSetupMessage());
-    return;
-  }
-
-  const { data, error } = await supabase.auth.getSession();
-
-  if (error) {
-    console.error('SOVA session:', error.message);
-    return;
-  }
-
-  const user = data?.session?.user;
-
-  adminUser = isAdminUser(user) ? user : null;
-
-  syncAdminView();
-}
-
+// Restore signed-in session
 if (supabase) {
-  supabase.auth.onAuthStateChange((event, session) => {
-    adminUser = isAdminUser(session?.user)
-      ? session.user
-      : null;
+  supabase.auth.getSession().then(({data, error}) => {
+    if (error) {
+      console.warn('Session:', error.message);
+      return;
+    }
 
-    syncAdminView();
+    if (data?.session?.user) {
+      adminUser = data.session.user;
+      syncAdminView();
+      renderProducts();
+    }
   });
+} else {
+  console.error('SOVA Supabase is not configured. Check config.js.');
 }
-
-/* =========================
-   START SOVA
-========================= */
-
-renderCart();
-updateOrderType();
 
 loadProducts();
-initializeAuth();
+renderCart();
