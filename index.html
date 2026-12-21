@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d0a"><meta name="description" content="SOVA CAFE — Your moment. Your taste.">
+<title>SOVA CAFE | VIP Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ambient"></div><div class="grain"></div>
+<header class="topbar"><a class="brand" href="#home"><span class="owl">🦉</span><span><b>SOVA <i>CAFE</i></b><small>✦ CAFE & LOUNGE ✦</small></span></a><nav><a href="#menu">المنيو</a><a href="#story">عن SOVA</a><button class="cart-top" id="openCart">السلة <em id="cartCount">0</em></button></nav></header>
+<main id="home">
+<section class="hero">
+ <div class="hero-copy"><div class="eyebrow"><span></span> THE ART OF COFFEE <span></span></div><h1>قهوتك المفضلة<br><strong>في مكانك المفضل</strong></h1><p>لحظتك تستحق مذاقًا استثنائيًا… اختار مزاجك وسيب الباقي علينا.</p><div class="hero-actions"><a class="gold-btn" href="#menu">اكتشف المنيو <b>←</b></a><span class="hero-note">YOUR MOMENT. YOUR TASTE.</span></div></div>
+ <div class="hero-stage"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-glow"></div><div class="hero-cup"><div class="cup-steam s1"></div><div class="cup-steam s2"></div><div class="cup-steam s3"></div><div class="cup-rim"><div class="latte-art">✦</div></div><div class="cup-body"><span>SOVA</span><small>CAFE</small></div><div class="cup-handle"></div><div class="cup-shadow"></div></div><span class="float-bean bean1">✦</span><span class="float-bean bean2">✧</span><span class="float-bean bean3">✦</span><div class="stage-caption">CRAFTED WITH PASSION</div></div>
+ <div class="hero-bottom"><span>01 / 05</span><span class="line"></span><span>MINYET EL NASR · EGYPT</span></div>
+</section>
+<section class="ticker"><div>✦ SOVA CAFE <span>•</span> PREMIUM COFFEE <span>•</span> FRESH MOMENTS <span>•</span> SOVA CAFE <span>•</span> PREMIUM COFFEE <span>•</span> FRESH MOMENTS <span>•</span></div></section>
+<section id="story" class="intro"><div class="section-kicker">A LITTLE MOMENT OF LUXURY</div><h2>مش مجرد قهوة…<br><span>دي حالة مزاجية.</span></h2><p>من أول رشفة لآخر لحظة، حضّرنا لك تجربة مختلفة بتفاصيل تليق بيك.</p></section>
+<section id="menu" class="menu-section"><div class="section-head"><div><div class="section-kicker">EXPLORE OUR MENU</div><h2>اختار <span>مزاجك</span></h2></div><div class="live-label"><i></i> قائمة SOVA</div></div><div class="category-row" id="categories"></div><div class="product-grid" id="products"><div class="loading">بنجهز لك المنيو…</div></div></section>
+<section class="promo"><div class="promo-orb"></div><div><div class="section-kicker">MADE FOR YOUR MOMENT</div><h2>كل لحظة ليها<br><span>طعم SOVA.</span></h2><p>اطلب دلوقتي واستمتع بتجربتك.</p></div><a class="gold-btn" href="#menu">اطلب الآن ←</a></section>
+</main>
+<footer><div class="footer-brand">SOVA <span>CAFE</span></div><p>✦ CAFE & LOUNGE ✦</p><small>منية النصر - بعد كوبري المركز على اليمين</small><small class="copyright">© 2026 SOVA CAFE · YOUR MOMENT. YOUR TASTE.</small></footer>
+<div class="cart-dim" id="cartDim"></div><aside class="cart-drawer" id="cartDrawer"><div class="drawer-head"><div><small>YOUR SELECTION</small><h3>سلة طلبك</h3></div><button id="closeCart" class="close">×</button></div><div id="cartItems" class="cart-items"><div class="empty-cart">لسه ما اخترتش حاجة ☕</div></div><div class="drawer-total"><span>الإجمالي</span><b id="cartTotal">0 ج.م</b></div><button class="gold-btn full" id="goCheckout">إتمام الطلب ←</button></aside>
+<div class="checkout-overlay" id="checkoutOverlay"><div class="checkout-modal"><button class="close modal-close" id="closeCheckout">×</button><div class="section-kicker">ALMOST THERE</div><h2>تأكيد <span>طلبك</span></h2><form id="checkoutForm"><label>الاسم<input id="customer" required placeholder="اسمك بالكامل"></label><label>رقم الموبايل<input id="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></label><label>نوع الطلب<select id="orderType"><option value="دليفري">دليفري</option><option value="تيك أواي">تيك أواي</option><option value="داخل الكافيه">داخل الكافيه</option></select></label><label id="addressWrap">العنوان<textarea id="address" rows="2" placeholder="المنطقة والشارع وأقرب علامة"></textarea></label><label id="tableWrap" class="hidden">رقم الترابيزة<input id="tableNumber" inputmode="numeric" placeholder="مثال: 7"></label><label>طريقة الدفع<select id="method"><option value="كاش">كاش</option><option value="فيزا">فيزا عند الاستلام</option></select></label><label>ملاحظات (اختياري)<textarea id="notes" rows="2" placeholder="أي تفاصيل تحب تضيفها"></textarea></label><div class="checkout-summary"><span>الإجمالي</span><b id="checkoutTotal">0 ج.م</b></div><button class="gold-btn full" id="submitOrder" type="submit">تأكيد وإرسال الطلب</button><p class="safe-note">الدفع الإلكتروني غير مفعّل في النسخة دي؛ الفيزا معناها الدفع بالبطاقة عند الاستلام.</p></form></div></div>
+<div class="product-overlay" id="productOverlay"><div class="product-modal"><button class="close modal-close" id="closeProduct">×</button><div class="product-modal-image"><img id="detailImage" src="" alt=""></div><div class="product-modal-copy"><div class="section-kicker">MAKE IT YOURS</div><small id="detailCategory"></small><h2 id="detailName"></h2><p id="detailDescription">اختار الحجم والإضافات اللي تحبها.</p><div class="option-title">الحجم</div><div class="size-options" id="sizeOptions"></div><div class="option-title">إضافات اختيارية</div><div class="extra-options" id="extraOptions"></div><div class="detail-bottom"><b id="detailPrice">0 ج.م</b><button class="gold-btn" id="detailAdd">أضف للسلة +</button></div></div></div></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js"></script>
+</body></html>
