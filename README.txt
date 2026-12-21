@@ -1,11 +1,11 @@
-SOVA CAFE — VIP website with admin menu manager
-- Admin link: إدارة المنيو in the header.
-- Sign in with a Supabase Auth email/password admin user.
-- Add products, edit names/categories/prices/images, hide and restore products.
-- Product images upload to public Supabase Storage bucket product-images.
-- Uses public.products columns: id, name, category, price, image, active.
-- Set config.js with Supabase URL and anon/publishable public key only. Never put service_role/secret keys in browser code.
-- Create the admin user in Supabase Authentication.
-- Create a public Storage bucket named product-images.
-- Apply SUPABASE_ADMIN_SETUP.sql after replacing ADMIN_USER_UUID with the admin auth user UUID.
-- Keep customer order INSERT and cashier Realtime policies configured separately.
+SOVA CAFE VIP REFRESH — 21 Dec 2026
+
+Files included: index.html, styles.css, app.js, sova-golden-smoke.gif
+
+IMPORTANT: Keep your existing config.js in the GitHub repository. This update intentionally does NOT include or replace config.js, so your existing Supabase URL and public key remain untouched.
+
+Upload/replace the four included files in the repository root (same folder as config.js). Do not delete config.js or your existing Supabase SQL/policies/storage bucket.
+
+The package keeps the current product/order flow, adds the admin panel markup expected by app.js, a silent cinematic intro using the included GIF, and a mobile bottom navigation bar.
+
+After committing, open the site and hard-refresh (Ctrl+F5) or clear the browser cache.
