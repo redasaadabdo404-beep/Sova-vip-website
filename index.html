@@ -6,11 +6,23 @@
 <title>SOVA CAFE | VIP Menu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=sova-intro-20261221">
 </head>
 <body>
+
+<div class="sova-intro" id="sovaIntro" aria-label="SOVA CAFE intro">
+  <div class="sova-intro-shade"></div>
+  <div class="sova-intro-content">
+    <div class="sova-intro-kicker">✦ CAFE &amp; LOUNGE ✦</div>
+    <div class="sova-intro-title">SOVA <span>CAFE</span></div>
+    <div class="sova-intro-tagline">YOUR MOMENT. YOUR TASTE.</div>
+    <button class="sova-enter" id="sovaEnter" type="button">ادخل عالم SOVA <b>←</b></button>
+  </div>
+  <div class="sova-intro-hint">A MOMENT OF LUXURY</div>
+</div>
+
 <div class="ambient"></div><div class="grain"></div>
-<header class="topbar"><a class="brand" href="#home"><span class="owl">🦉</span><span><b>SOVA <i>CAFE</i></b><small>✦ CAFE & LOUNGE ✦</small></span></a><nav><a href="#menu">المنيو</a><a href="#story">عن SOVA</a><button class="cart-top" id="adminOpen" type="button">إدارة المنيو</button><button class="cart-top" id="openCart">السلة <em id="cartCount">0</em></button></nav></header>
+<header class="topbar"><a class="brand" href="#home"><span class="owl">🦉</span><span><b>SOVA <i>CAFE</i></b><small>✦ CAFE & LOUNGE ✦</small></span></a><nav><a href="#menu">المنيو</a><a href="#story">عن SOVA</a><button class="cart-top" id="openCart">السلة <em id="cartCount">0</em></button></nav></header>
 <main id="home">
 <section class="hero">
  <div class="hero-copy"><div class="eyebrow"><span></span> THE ART OF COFFEE <span></span></div><h1>قهوتك المفضلة<br><strong>في مكانك المفضل</strong></h1><p>لحظتك تستحق مذاقًا استثنائيًا… اختار مزاجك وسيب الباقي علينا.</p><div class="hero-actions"><a class="gold-btn" href="#menu">اكتشف المنيو <b>←</b></a><span class="hero-note">YOUR MOMENT. YOUR TASTE.</span></div></div>
@@ -25,27 +37,21 @@
 <footer><div class="footer-brand">SOVA <span>CAFE</span></div><p>✦ CAFE & LOUNGE ✦</p><small>منية النصر - بعد كوبري المركز على اليمين</small><small class="copyright">© 2026 SOVA CAFE · YOUR MOMENT. YOUR TASTE.</small></footer>
 <div class="cart-dim" id="cartDim"></div><aside class="cart-drawer" id="cartDrawer"><div class="drawer-head"><div><small>YOUR SELECTION</small><h3>سلة طلبك</h3></div><button id="closeCart" class="close">×</button></div><div id="cartItems" class="cart-items"><div class="empty-cart">لسه ما اخترتش حاجة ☕</div></div><div class="drawer-total"><span>الإجمالي</span><b id="cartTotal">0 ج.م</b></div><button class="gold-btn full" id="goCheckout">إتمام الطلب ←</button></aside>
 <div class="checkout-overlay" id="checkoutOverlay"><div class="checkout-modal"><button class="close modal-close" id="closeCheckout">×</button><div class="section-kicker">ALMOST THERE</div><h2>تأكيد <span>طلبك</span></h2><form id="checkoutForm"><label>الاسم<input id="customer" required placeholder="اسمك بالكامل"></label><label>رقم الموبايل<input id="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></label><label>نوع الطلب<select id="orderType"><option value="دليفري">دليفري</option><option value="تيك أواي">تيك أواي</option><option value="داخل الكافيه">داخل الكافيه</option></select></label><label id="addressWrap">العنوان<textarea id="address" rows="2" placeholder="المنطقة والشارع وأقرب علامة"></textarea></label><label id="tableWrap" class="hidden">رقم الترابيزة<input id="tableNumber" inputmode="numeric" placeholder="مثال: 7"></label><label>طريقة الدفع<select id="method"><option value="كاش">كاش</option><option value="فيزا">فيزا عند الاستلام</option></select></label><label>ملاحظات (اختياري)<textarea id="notes" rows="2" placeholder="أي تفاصيل تحب تضيفها"></textarea></label><div class="checkout-summary"><span>الإجمالي</span><b id="checkoutTotal">0 ج.م</b></div><button class="gold-btn full" id="submitOrder" type="submit">تأكيد وإرسال الطلب</button><p class="safe-note">الدفع الإلكتروني غير مفعّل في النسخة دي؛ الفيزا معناها الدفع بالبطاقة عند الاستلام.</p></form></div></div>
-
-<div class="admin-overlay" id="adminOverlay"><section class="admin-modal">
-<button class="close admin-close" id="adminClose" type="button">×</button>
-<div class="section-kicker">SOVA MANAGEMENT</div><h2>إدارة <span>المنيو</span></h2>
-<div id="adminLogin"><p class="admin-hint">سجّل دخول بحساب المدير الموجود في Supabase.</p>
-<label>البريد الإلكتروني<input id="adminEmail" type="email" autocomplete="username"></label>
-<label>كلمة المرور<input id="adminPassword" type="password" autocomplete="current-password"></label>
-<button class="gold-btn full" id="adminLoginBtn" type="button">دخول المدير</button></div>
-<div id="adminPanel" class="hidden">
-<div class="admin-toolbar"><span>إدارة المنتجات والأسعار</span><button class="cat" id="adminLogout" type="button">تسجيل خروج</button></div>
-<form id="productForm"><input id="productId" type="hidden">
-<label>اسم المنتج<input id="productName" required></label>
-<label>القسم<input id="productCategory" required list="categoryOptions"></label>
-<datalist id="categoryOptions"><option>مشروبات ساخنة</option><option>مشروبات باردة</option><option>عصائر فريش</option><option>حلويات</option><option>شيشة</option></datalist>
-<label>السعر بالجنيه<input id="productPrice" type="number" min="0" required></label>
-<label>رابط الصورة<input id="productImage" type="url"></label>
-<label>أو صورة من الموبايل<input id="productImageFile" type="file" accept="image/*"></label>
-<div class="admin-actions"><button class="gold-btn" id="productSave" type="submit">حفظ المنتج</button><button class="cat" id="productReset" type="button">منتج جديد / إلغاء</button></div>
-</form><h3 class="admin-list-title">المنتجات الحالية</h3><div id="adminProducts" class="admin-products"></div>
-</div><p class="safe-note">يلزم إعداد حساب المدير وسياسات Supabase قبل الاستخدام.</p>
-</section></div>
 <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const intro = document.getElementById('sovaIntro');
+  const enter = document.getElementById('sovaEnter');
+  if (!intro || !enter) return;
+  const finish = () => {
+    if (intro.classList.contains('leaving')) return;
+    intro.classList.add('leaving');
+    window.setTimeout(() => intro.remove(), 950);
+  };
+  enter.addEventListener('click', finish);
+  window.setTimeout(finish, 6500);
+})();
+</script>
 <script type="module" src="app.js"></script>
 </body></html>
