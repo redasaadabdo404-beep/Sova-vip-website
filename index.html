@@ -6,7 +6,7 @@
 <title>SOVA CAFE | VIP Menu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Cinzel:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=sova-intro-20261221">
+<link rel="stylesheet" href="styles.css?v=sova-silent-cinematic-20261221">
 </head>
 <body>
 
@@ -44,13 +44,21 @@
   const intro = document.getElementById('sovaIntro');
   const enter = document.getElementById('sovaEnter');
   if (!intro || !enter) return;
+  document.body.classList.add('sova-opening');
+  let finished = false;
   const finish = () => {
-    if (intro.classList.contains('leaving')) return;
+    if (finished) return;
+    finished = true;
     intro.classList.add('leaving');
-    window.setTimeout(() => intro.remove(), 950);
+    document.body.classList.add('sova-entered');
+    window.setTimeout(() => {
+      intro.remove();
+      document.body.classList.remove('sova-opening');
+    }, 1100);
   };
   enter.addEventListener('click', finish);
-  window.setTimeout(finish, 6500);
+  // Let the full animated logo play before gently revealing the menu.
+  window.setTimeout(finish, 8000);
 })();
 </script>
 <script type="module" src="app.js"></script>

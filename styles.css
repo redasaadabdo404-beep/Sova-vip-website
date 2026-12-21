@@ -20,3 +20,37 @@
 @keyframes sovaReveal{from{opacity:0;transform:translateY(24px) scale(.96);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @media(max-width:600px){.sova-intro{background-position:center;background-size:auto 100%}.sova-intro-title{letter-spacing:2px}.sova-intro-kicker{letter-spacing:3px}.sova-intro-tagline{font-size:9px;letter-spacing:2px}}
 @media(prefers-reduced-motion:reduce){.sova-intro-content{animation:none}.sova-intro,.sova-intro.leaving{transition:none}}
+
+
+/* SOVA silent cinematic transition: no audio or autoplay sound */
+body.sova-opening header.topbar,
+body.sova-opening main,
+body.sova-opening footer {
+  opacity: 0;
+  transform: translateY(18px) scale(.992);
+}
+body.sova-entered header.topbar,
+body.sova-entered main,
+body.sova-entered footer {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 1.05s ease, transform 1.15s cubic-bezier(.2,.75,.2,1);
+}
+.sova-intro.leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.035);
+  filter: blur(5px);
+  transition: opacity 1s ease, visibility 1s ease, transform 1.15s ease, filter 1s ease;
+}
+.sova-intro.leaving .sova-intro-content {
+  transform: translateY(-12px) scale(1.04);
+  opacity: 0;
+  transition: opacity .55s ease, transform .8s ease;
+}
+@media(prefers-reduced-motion:reduce) {
+  body.sova-opening header.topbar, body.sova-opening main, body.sova-opening footer,
+  body.sova-entered header.topbar, body.sova-entered main, body.sova-entered footer,
+  .sova-intro.leaving, .sova-intro.leaving .sova-intro-content { transition: none; transform: none; }
+}
